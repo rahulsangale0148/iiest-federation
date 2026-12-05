@@ -1,0 +1,36 @@
+<div class="overlay">
+  <div class="modal">
+    <h2>{{ isEdit ? 'Edit Task' : 'New Task' }}</h2>
+    <button class="close" type="button" (click)="cancelled.emit()" aria-label="Close">&times;</button>
+    <form [formGroup]="form" (ngSubmit)="save()">
+      <div class="grid">
+        <label><span class="req">*</span>Assigned To
+          <select formControlName="assignedTo">
+            @for (u of users; track u) { <option [value]="u">{{ u }}</option> }
+          </select>
+        </label>
+        <label><span class="req">*</span>Status
+          <select formControlName="status">
+            @for (s of statuses; track s) { <option [value]="s">{{ s }}</option> }
+          </select>
+        </label>
+        <label>Due Date
+          <input type="date" formControlName="dueDate" />
+        </label>
+        <label><span class="req">*</span>Priority
+          <select formControlName="priority">
+            @for (p of priorities; track p) { <option [value]="p">{{ p }}</option> }
+          </select>
+        </label>
+      </div>
+      <label>Description
+        <textarea rows="4" formControlName="description"></textarea>
+      </label>
+      @if (error) { <p class="error">{{ error }}</p> }
+      <div class="footer">
+        <button type="button" class="btn yellow" (click)="cancelled.emit()">Cancel</button>
+        <button type="submit" class="btn grey" [disabled]="form.invalid">Save</button>
+      </div>
+    </form>
+  </div>
+</div>

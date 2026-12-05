@@ -1,0 +1,77 @@
+<div class="card">
+  <div class="header">
+    <div class="title">
+      <span class="icon">&#9776;</span>
+      <div><h1>Tasks</h1><small>All Tasks</small><br><small>{{ total }} records</small></div>
+    </div>
+    <div class="actions">
+      <div class="btn-group">
+        <button class="btn yellow" (click)="newTask()">New Task</button>
+        <button class="btn yellow" (click)="refresh()">Refresh</button>
+      </div>
+      <div class="search">
+        <input type="text" placeholder="Search" [(ngModel)]="search" (keyup.enter)="onSearch()" />
+        <button (click)="onSearch()" aria-label="Search">&#128269;</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th></th><th>Assigned To</th><th>Status</th><th>Due Date</th><th>Priority</th><th>Comments</th><th></th></tr>
+      </thead>
+      <tbody>
+        @for (t of tasks; track t._id) {
+          <tr>
+            <td><input type="checkbox" /></td>
+            <td><a href="javascript:void(0)" (click)="edit(t)">{{ t.assignedTo }}</a></td>
+            <td>{{ t.status }}</td>
+            <td>{{ t.dueDate | date:'dd/MM/yyyy' }}</td>
+            <td>{{ t.priority }}</td>
+            <td class="comment">{{ t.description }}</td>
+            <td class="menu-cell">
+              <button class="dots" (click)="toggleMenu(t)" aria-label="Actions">&#9662;</button>
+              @if (menuOpenId === t._id) {
+                <div class="menu">
+                  <button (click)="edit(t)">Edit</button>
+                  <button (click)="askDelete(t)">Delete</button>
+                </div>
+              }
+            </td>
+          </tr>
+        } @empty {
+          <tr><td colspan="7" class="empty">No tasks found</td></tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="footer">
+    <input type="number" min="1" [(ngModel)]="limit" (change)="onLimitChange()" class="limit" />
+    <div class="pager">
+      <button (click)="go(1)" [disabled]="page === 1">&laquo; First</button>
+      <button (click)="go(page - 1)" [disabled]="page === 1">&lsaquo; Prev</button>
+      <span>{{ page }}</span>
+      <button (click)="go(page + 1)" [disabled]="page === lastPage">Next &rsaquo;</button>
+      <button (click)="go(lastPage)" [disabled]="page === lastPage">Last &raquo;</button>
+    </div>
+  </div>
+</div>
+
+@if (showForm) {
+  <app-task-form [task]="editing" (saved)="onSaved()" (cancelled)="onCancelled()"></app-task-form>
+}
+
+@if (deleting) {
+  <div class="overlay">
+    <div class="modal delete">
+      <div class="red-header">Delete</div>
+      <p>Do you want to delete task {{ deleting.assignedTo }}?</p>
+      <div class="footer">
+        <button class="btn green" (click)="deleting = null">No</button>
+        <button class="btn yellow" (click)="confirmDelete()">Yes</button>
+      </div>
+    </div>
+  </div>
+}
